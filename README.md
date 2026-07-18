@@ -1,62 +1,34 @@
 # AI Text Summarizer
 
-Extractive (TF-IDF + TextRank, runs fully client-side) and AI-powered (Claude API,
-via a serverless proxy) text summarizer.
+An extractive (TF-IDF + TextRank) and AI-powered (Claude) text summarizer.
 
-## Project structure
+## How it works
+
+1. **Input** — you paste text, type it, or upload a `.txt` file in the browser.
+2. **Mode select** — you choose *Extractive* or *AI-powered*, and a summary length (short/medium/long).
+3. **Extractive path** (runs entirely in the browser, JavaScript):
+   - The text is split into sentences.
+   - Each sentence is converted into a TF-IDF vector (term frequency weighted by how rare a word is across sentences).
+   - A similarity graph is built between all sentences using cosine similarity.
+   - TextRank (a PageRank-style algorithm) ranks sentences by importance within that graph.
+   - The top-ranked sentences are pulled out and reassembled in their original order.
+4. **AI-powered path** (server-side):
+   - The browser sends the text to `/api/summarize`, a serverless function.
+   - That function calls the Claude API with the text and length instruction.
+   - Claude generates a new, abstractive summary (not just extracted sentences) and returns it.
+   - The API key lives only on the server, never in the browser.
+5. **Output** — the summary is displayed, word counts and compression ratio are shown, and the result is saved to the browser's local history so you can revisit past runs.
+
+## File organization
 
 ```
 .
-├── index.html          # Frontend — UI + extractive summarizer (all JS, no build step)
+├── index.html          # Entire frontend: UI, styling, extractive summarizer logic, history handling
 ├── api/
-│   └── summarize.js    # Vercel serverless function — proxies AI-powered requests to Claude
-├── package.json
-└── README.md
+│   └── summarize.js    # Serverless function: receives text, calls the Claude API, returns the summary
+├── package.json         # Project metadata
+└── .gitignore
 ```
 
-## Deploy: GitHub → Vercel
-
-### 1. Push to GitHub
-
-```bash
-cd ai-text-summarizer
-git init
-git add .
-git commit -m "Initial commit: AI text summarizer"
-git branch -M main
-git remote add origin https://github.com/<your-username>/ai-text-summarizer.git
-git push -u origin main
-```
-
-(Create the empty repo on GitHub first at github.com/new — don't initialize it with a
-README there, since you already have one locally.)
-
-### 2. Import into Vercel
-
-1. Go to vercel.com and sign in with your GitHub account.
-2. Click **Add New → Project**.
-3. Select your `ai-text-summarizer` repo and click **Import**.
-4. Framework preset: leave as **Other** (no build step needed — it's static + one API route).
-5. Before clicking Deploy, add an environment variable:
-   - Go to **Environment Variables**
-   - Key: `ANTHROPIC_API_KEY`
-   - Value: your Anthropic API key (get one at console.anthropic.com)
-6. Click **Deploy**.
-
-Vercel will give you a live URL like `ai-text-summarizer.vercel.app` within ~30 seconds.
-
-### 3. Verify
-
-- Extractive mode should work immediately (no API key needed).
-- AI-powered mode needs the `ANTHROPIC_API_KEY` env var set correctly — if it fails,
-  check **Project → Settings → Environment Variables**, and check the function logs
-  under **Project → Deployments → (latest) → Functions**.
-
-## Notes
-
-- No `ANTHROPIC_API_KEY`? The extractive mode is still fully functional on its own —
-  you can ship without AI mode and enable it later once you have a key.
-- History is saved in the browser's `localStorage`, per-device — there's no shared
-  database in this deployment. For a multi-user database, see `database_schema.sql`
-  from the project report and add a real Postgres instance (e.g. Vercel Postgres or
-  Supabase), then extend `api/summarize.js` to write to it.
+- **`index.html`** is self-contained — markup, CSS, and JavaScript all in one file. It handles input, the local TF-IDF/TextRank engine, calling `/api/summarize` for AI mode, and rendering/saving history to `localStorage`.
+- **`api/summarize.js`** is the only server-side code. It's a single request handler: validate input → call Claude → return the summary as JSON. It's the sole place the Claude API key is used.
