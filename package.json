@@ -1,0 +1,9 @@
+{
+  "name": "ai-text-summarizer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Text Summarizer - extractive (TF-IDF + TextRank) and AI-powered summarization",
+  "scripts": {
+    "dev": "vercel dev"
+  }
+}

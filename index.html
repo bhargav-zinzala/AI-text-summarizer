@@ -1,0 +1,644 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+  --ink: #0F131A;
+  --surface: #171C26;
+  --surface-2: #1E2530;
+  --border: #2A313E;
+  --border-2: #3A4356;
+  --text: #ECEAE1;
+  --text-dim: #9198A6;
+  --text-faint: #5D6472;
+  --teal: #4FD1C5;
+  --teal-dim: #1F3B39;
+  --amber: #E8A33D;
+  --amber-dim: #3A2E17;
+  --red: #E2645A;
+}
+
+* { box-sizing: border-box; }
+
+.summ-root {
+  background: var(--ink);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  padding: 32px 24px 48px;
+  border-radius: 12px;
+  max-width: 100%;
+}
+
+.summ-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin: 0 0 6px;
+}
+
+.summ-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0 0 8px;
+  letter-spacing: -0.01em;
+}
+
+.summ-sub {
+  font-size: 14px;
+  color: var(--text-dim);
+  margin: 0 0 28px;
+  max-width: 640px;
+  line-height: 1.6;
+}
+
+.summ-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 760px) {
+  .summ-grid { grid-template-columns: 1fr; }
+}
+
+.summ-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.summ-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.summ-panel-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.summ-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+textarea.summ-input {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 13.5px;
+  line-height: 1.6;
+  padding: 12px;
+  resize: vertical;
+  min-height: 220px;
+  font-family: 'Inter', sans-serif;
+}
+
+textarea.summ-input:focus { outline: none; border-color: var(--border-2); }
+
+.summ-output {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  min-height: 220px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--text);
+  overflow-y: auto;
+  white-space: pre-wrap;
+}
+
+.summ-output.empty { color: var(--text-faint); display: flex; align-items: center; justify-content: center; text-align: center; }
+
+.summ-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+}
+
+.summ-toggle-group {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.summ-toggle-btn {
+  background: var(--surface);
+  color: var(--text-dim);
+  border: none;
+  padding: 8px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.summ-toggle-btn.active { background: var(--teal-dim); color: var(--teal); }
+
+.summ-len-group { display: flex; align-items: center; gap: 8px; }
+
+.summ-len-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-faint); }
+
+.summ-slider { width: 120px; accent-color: var(--teal); }
+
+.summ-btn {
+  background: var(--teal);
+  color: #08211E;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  margin-left: auto;
+}
+
+.summ-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.summ-btn:hover:not(:disabled) { filter: brightness(1.08); }
+
+.summ-file-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.summ-meter {
+  margin-top: 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+
+.summ-meter-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.summ-meter-row:last-child { margin-bottom: 0; }
+
+.summ-meter-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-faint);
+  width: 64px;
+  flex-shrink: 0;
+}
+
+.summ-meter-track {
+  flex: 1;
+  height: 10px;
+  background: var(--surface-2);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.summ-meter-fill { height: 100%; border-radius: 5px; transition: width 0.6s ease; }
+.summ-meter-fill.orig { background: var(--text-faint); width: 100%; }
+.summ-meter-fill.sum { background: var(--amber); width: 0%; }
+
+.summ-meter-val { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-dim); width: 84px; text-align: right; flex-shrink: 0; }
+
+.summ-ratio {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--amber);
+  text-align: right;
+  margin-top: 8px;
+}
+
+.summ-history {
+  margin-top: 28px;
+}
+
+.summ-history-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.summ-clear-btn {
+  background: none;
+  border: none;
+  color: var(--text-faint);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.summ-history-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+
+.summ-history-item:hover { border-color: var(--border-2); }
+
+.summ-history-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: var(--text-faint);
+  margin-bottom: 4px;
+  display: flex;
+  gap: 10px;
+}
+
+.summ-history-snippet {
+  font-size: 12.5px;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.summ-error {
+  background: #2E1A1A;
+  border: 1px solid #4A2A28;
+  color: #F0A8A2;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  margin-top: 12px;
+}
+
+.summ-loading {
+  color: var(--text-faint);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+}
+</style>
+
+<div class="summ-root">
+  <p class="summ-eyebrow">nlp / deep learning</p>
+  <h1 class="summ-title">AI text summarizer</h1>
+  <p class="summ-sub">Paste an article, upload a .txt file, or drop in a paragraph. Pick extractive (TF-IDF + TextRank, runs locally) or AI-powered (Claude reads and rewrites it). Every summary is saved to your local history below.</p>
+
+  <div class="summ-controls">
+    <div class="summ-toggle-group" id="modeGroup">
+      <button class="summ-toggle-btn active" data-mode="extractive">Extractive</button>
+      <button class="summ-toggle-btn" data-mode="ai">AI-powered</button>
+    </div>
+    <div class="summ-len-group">
+      <span class="summ-len-label">LENGTH</span>
+      <input type="range" min="1" max="3" value="2" step="1" class="summ-slider" id="lenSlider">
+      <span class="summ-len-label" id="lenReadout">MEDIUM</span>
+    </div>
+    <button class="summ-file-btn" id="fileBtn">Upload .txt</button>
+    <input type="file" id="fileInput" accept=".txt" style="display:none">
+    <button class="summ-btn" id="summarizeBtn">Summarize</button>
+  </div>
+
+  <div class="summ-grid">
+    <div class="summ-panel">
+      <div class="summ-panel-head">
+        <span class="summ-panel-label">Input</span>
+        <span class="summ-count" id="inputCount">0 words</span>
+      </div>
+      <textarea class="summ-input" id="inputText" placeholder="Paste your text here..."></textarea>
+    </div>
+    <div class="summ-panel">
+      <div class="summ-panel-head">
+        <span class="summ-panel-label">Summary</span>
+        <span class="summ-count" id="outputCount">0 words</span>
+      </div>
+      <div class="summ-output empty" id="outputText">Your summary will appear here</div>
+    </div>
+  </div>
+
+  <div id="errorBox"></div>
+
+  <div class="summ-meter" id="meterBox" style="display:none">
+    <div class="summ-meter-row">
+      <span class="summ-meter-tag">ORIGINAL</span>
+      <div class="summ-meter-track"><div class="summ-meter-fill orig"></div></div>
+      <span class="summ-meter-val" id="origVal">0 words</span>
+    </div>
+    <div class="summ-meter-row">
+      <span class="summ-meter-tag">SUMMARY</span>
+      <div class="summ-meter-track"><div class="summ-meter-fill sum" id="sumFill"></div></div>
+      <span class="summ-meter-val" id="sumVal">0 words</span>
+    </div>
+    <div class="summ-ratio" id="ratioVal"></div>
+  </div>
+
+  <div class="summ-history">
+    <div class="summ-history-head">
+      <span class="summ-panel-label">History (saved locally)</span>
+      <button class="summ-clear-btn" id="clearHistBtn">Clear all</button>
+    </div>
+    <div id="historyList"><p class="summ-loading">Loading history...</p></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const inputText = document.getElementById('inputText');
+  const outputText = document.getElementById('outputText');
+  const inputCount = document.getElementById('inputCount');
+  const outputCount = document.getElementById('outputCount');
+  const summarizeBtn = document.getElementById('summarizeBtn');
+  const modeGroup = document.getElementById('modeGroup');
+  const lenSlider = document.getElementById('lenSlider');
+  const lenReadout = document.getElementById('lenReadout');
+  const fileBtn = document.getElementById('fileBtn');
+  const fileInput = document.getElementById('fileInput');
+  const errorBox = document.getElementById('errorBox');
+  const meterBox = document.getElementById('meterBox');
+  const origVal = document.getElementById('origVal');
+  const sumVal = document.getElementById('sumVal');
+  const sumFill = document.getElementById('sumFill');
+  const ratioVal = document.getElementById('ratioVal');
+  const historyList = document.getElementById('historyList');
+  const clearHistBtn = document.getElementById('clearHistBtn');
+
+  let mode = 'extractive';
+  const lenLabels = { 1: 'SHORT', 2: 'MEDIUM', 3: 'LONG' };
+  const lenRatios = { 1: 0.15, 2: 0.3, 3: 0.5 };
+
+  function wordCount(str) {
+    const t = str.trim();
+    return t ? t.split(/\s+/).length : 0;
+  }
+
+  inputText.addEventListener('input', () => {
+    inputCount.textContent = wordCount(inputText.value) + ' words';
+  });
+
+  modeGroup.addEventListener('click', (e) => {
+    const btn = e.target.closest('.summ-toggle-btn');
+    if (!btn) return;
+    mode = btn.dataset.mode;
+    [...modeGroup.children].forEach(b => b.classList.toggle('active', b === btn));
+  });
+
+  lenSlider.addEventListener('input', () => {
+    lenReadout.textContent = lenLabels[lenSlider.value];
+  });
+
+  fileBtn.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => {
+    const f = fileInput.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      inputText.value = e.target.result;
+      inputCount.textContent = wordCount(inputText.value) + ' words';
+    };
+    reader.readAsText(f);
+  });
+
+  // ---- Extractive summarizer: TF-IDF weighted sentence scoring + TextRank-style graph ranking ----
+  const STOPWORDS = new Set('a an the and or but if while is are was were be been being of to in on for with as by at from this that these those it its it\'s he she they them his her their we you i our your not no do does did so than then there here which who whom what when where why how all any both each few more most other some such only own same can will just don should now'.split(' '));
+
+  function splitSentences(text) {
+    const clean = text.replace(/\s+/g, ' ').trim();
+    const raw = clean.match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g) || [clean];
+    return raw.map(s => s.trim()).filter(s => s.split(' ').length > 3);
+  }
+
+  function tokenize(sentence) {
+    return sentence.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w && !STOPWORDS.has(w));
+  }
+
+  function extractiveSummarize(text, ratio) {
+    const sentences = splitSentences(text);
+    if (sentences.length <= 3) return sentences.join(' ');
+
+    const tokenized = sentences.map(tokenize);
+    const df = {};
+    tokenized.forEach(tokens => {
+      new Set(tokens).forEach(w => { df[w] = (df[w] || 0) + 1; });
+    });
+    const N = sentences.length;
+
+    function vector(tokens) {
+      const tf = {};
+      tokens.forEach(w => { tf[w] = (tf[w] || 0) + 1; });
+      const vec = {};
+      Object.keys(tf).forEach(w => {
+        const idf = Math.log(1 + N / (df[w] || 1));
+        vec[w] = (tf[w] / tokens.length) * idf;
+      });
+      return vec;
+    }
+
+    const vectors = tokenized.map(vector);
+
+    function cosine(v1, v2) {
+      let dot = 0, m1 = 0, m2 = 0;
+      Object.keys(v1).forEach(k => { dot += (v1[k] || 0) * (v2[k] || 0); m1 += v1[k] * v1[k]; });
+      Object.keys(v2).forEach(k => { m2 += v2[k] * v2[k]; });
+      if (m1 === 0 || m2 === 0) return 0;
+      return dot / (Math.sqrt(m1) * Math.sqrt(m2));
+    }
+
+    const sim = Array.from({ length: N }, () => new Array(N).fill(0));
+    for (let i = 0; i < N; i++) {
+      for (let j = i + 1; j < N; j++) {
+        const s = cosine(vectors[i], vectors[j]);
+        sim[i][j] = s; sim[j][i] = s;
+      }
+    }
+
+    let scores = new Array(N).fill(1 / N);
+    const damping = 0.85;
+    for (let iter = 0; iter < 20; iter++) {
+      const next = new Array(N).fill((1 - damping) / N);
+      for (let i = 0; i < N; i++) {
+        let rowSum = sim[i].reduce((a, b) => a + b, 0);
+        for (let j = 0; j < N; j++) {
+          if (sim[i][j] > 0 && rowSum > 0) {
+            next[j] += damping * (sim[i][j] / rowSum) * scores[i];
+          }
+        }
+      }
+      scores = next;
+    }
+
+    const positionBoost = scores.map((s, i) => s * (1 + (i === 0 ? 0.3 : 0)));
+    const targetCount = Math.max(1, Math.round(N * ratio));
+    const ranked = positionBoost.map((s, i) => ({ i, s })).sort((a, b) => b.s - a.s).slice(0, targetCount);
+    ranked.sort((a, b) => a.i - b.i);
+    return ranked.map(r => sentences[r.i]).join(' ');
+  }
+
+  // ---- AI-powered summarizer via Claude API ----
+  async function aiSummarize(text, lenKey) {
+    const response = await fetch('/api/summarize', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, lenKey })
+    });
+    if (!response.ok) {
+      const errBody = await response.json().catch(() => ({}));
+      throw new Error(errBody.error || 'AI request failed (' + response.status + ')');
+    }
+    const data = await response.json();
+    return data.summary.trim();
+  }
+
+  // ---- History persistence (acts as the app's database) ----
+  // Uses localStorage so it works on any standard web deployment (no server round-trip needed).
+  const HISTORY_KEY = 'summarizer_history';
+
+  function readHistoryStore() {
+    try {
+      return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    } catch (e) {
+      return [];
+    }
+  }
+
+  async function saveHistory(entry) {
+    try {
+      const id = 'entry_' + Date.now();
+      const entries = readHistoryStore();
+      entries.unshift({ ...entry, id });
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(entries.slice(0, 50)));
+    } catch (err) {
+      console.error('Failed to save history', err);
+    }
+  }
+
+  async function loadHistory() {
+    const entries = readHistoryStore();
+    if (entries.length === 0) {
+      historyList.innerHTML = '<p class="summ-loading">No summaries yet. Run one above to start your history.</p>';
+      return;
+    }
+    entries.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    renderHistory(entries.slice(0, 20));
+  }
+
+  function renderHistory(entries) {
+    if (entries.length === 0) {
+      historyList.innerHTML = '<p class="summ-loading">No summaries yet. Run one above to start your history.</p>';
+      return;
+    }
+    historyList.innerHTML = '';
+    entries.forEach(entry => {
+      const div = document.createElement('div');
+      div.className = 'summ-history-item';
+      const date = new Date(entry.timestamp || Date.now()).toLocaleString();
+      div.innerHTML = `<div class="summ-history-meta"><span>${date}</span><span>${entry.mode}</span><span>${entry.originalWords} -> ${entry.summaryWords} words</span></div><div class="summ-history-snippet">${escapeHtml(entry.summary.slice(0, 140))}</div>`;
+      div.addEventListener('click', () => {
+        inputText.value = entry.original;
+        outputText.textContent = entry.summary;
+        outputText.classList.remove('empty');
+        inputCount.textContent = wordCount(entry.original) + ' words';
+        outputCount.textContent = entry.summaryWords + ' words';
+        showMeter(entry.originalWords, entry.summaryWords);
+      });
+      historyList.appendChild(div);
+    });
+  }
+
+  function escapeHtml(str) {
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  clearHistBtn.addEventListener('click', async () => {
+    try {
+      localStorage.removeItem(HISTORY_KEY);
+      loadHistory();
+    } catch (err) {
+      console.error('Failed to clear history', err);
+    }
+  });
+
+  function showMeter(origWords, sumWords) {
+    meterBox.style.display = 'block';
+    origVal.textContent = origWords + ' words';
+    sumVal.textContent = sumWords + ' words';
+    const pct = origWords > 0 ? Math.round((sumWords / origWords) * 100) : 0;
+    sumFill.style.width = Math.min(100, pct) + '%';
+    ratioVal.textContent = pct + '% of original retained \u00b7 ' + (100 - pct) + '% compressed';
+  }
+
+  function showError(msg) {
+    errorBox.innerHTML = `<div class="summ-error">${escapeHtml(msg)}</div>`;
+  }
+
+  function clearError() {
+    errorBox.innerHTML = '';
+  }
+
+  summarizeBtn.addEventListener('click', async () => {
+    const text = inputText.value.trim();
+    clearError();
+    if (!text) {
+      showError('Paste or upload some text first.');
+      return;
+    }
+    if (wordCount(text) < 20) {
+      showError('Add a bit more text (at least ~20 words) for a meaningful summary.');
+      return;
+    }
+
+    summarizeBtn.disabled = true;
+    summarizeBtn.textContent = 'Summarizing...';
+    outputText.classList.remove('empty');
+    outputText.textContent = mode === 'ai' ? 'Claude is reading your text...' : 'Scoring sentences...';
+
+    try {
+      let summary;
+      const lenKey = lenSlider.value;
+      if (mode === 'extractive') {
+        await new Promise(r => setTimeout(r, 150));
+        summary = extractiveSummarize(text, lenRatios[lenKey]);
+      } else {
+        summary = await aiSummarize(text, lenKey);
+      }
+
+      outputText.textContent = summary;
+      const origWords = wordCount(text);
+      const sumWords = wordCount(summary);
+      outputCount.textContent = sumWords + ' words';
+      showMeter(origWords, sumWords);
+
+      await saveHistory({
+        mode,
+        original: text,
+        summary,
+        originalWords: origWords,
+        summaryWords: sumWords,
+        timestamp: Date.now()
+      });
+      loadHistory();
+    } catch (err) {
+      outputText.textContent = '';
+      outputText.classList.add('empty');
+      showError(err.message || 'Something went wrong while summarizing.');
+    } finally {
+      summarizeBtn.disabled = false;
+      summarizeBtn.textContent = 'Summarize';
+    }
+  });
+
+  loadHistory();
+})();
+</script>
